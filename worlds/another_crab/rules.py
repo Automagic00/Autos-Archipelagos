@@ -23,7 +23,7 @@ def set_region_rules(world: "ACTWorld") -> None:
     lambda state: logic.is_moonsnail_accessible(options, state, player)
 
   multiworld.get_entrance("Moon Snail's Cave -> Moon Snail Skills", player).access_rule = \
-    lambda state: logic.is_reefs_edge_accessible_vanilla(state, player) or (logic.can_magista_skip(options, state, player) and options.goal != "magista")
+    lambda state: (logic.is_reefs_edge_accessible_vanilla(state, player) and state.has("Fork", player)) or (logic.can_magista_skip(options, state, player) and options.goal != "magista")
 
   multiworld.register_indirect_condition(
     multiworld.get_region("Fort Slacktide - After Destruction", player),
@@ -327,7 +327,7 @@ def set_location_rules(world: "ACTWorld") -> None:
   set_rule(multiworld.get_location("Chipclaw (Central Shallows - Southwest Sandcastle)", player),
             lambda state: state.has("Fishing Line", player))
     
-  set_rule(multiworld.get_location("Bloodstar Limb (Central Shallow - Southwest Sandcastle Clam)", player),
+  set_rule(multiworld.get_location("Bloodstar Limb (Central Shallows - Southwest Sandcastle Clam)", player),
             lambda state: state.has("Fishing Line", player))
     
   set_rule(multiworld.get_location("Another Crab (Central Shallows - Tall Pillar Near Royal Shellsplitter)", player),
@@ -352,7 +352,7 @@ def set_location_rules(world: "ACTWorld") -> None:
   set_rule(multiworld.get_location("Razor Blade (Central Shallows - Fishing South West of Slacktide Near Bottles)", player),
             lambda state: state.has_all({"Spearfishing", "Fishing Line"}, player))
     
-  set_rule(multiworld.get_location("Anemone [Stowaway] (Central Shallow - Fishing West of Umbrella)", player),
+  set_rule(multiworld.get_location("Anemone (Central Shallows - Fishing West of Umbrella)", player),
             lambda state: state.has_all({"Spearfishing", "Fishing Line"}, player))
 
 # ---- Fort Slacktide ----
@@ -581,7 +581,7 @@ def set_location_rules(world: "ACTWorld") -> None:
         set_rule(multiworld.get_location("Clothesclaw (Secluded Ridge - Fishing on Ridge Overlook)", player),
                 lambda state: state.has("Spearfishing", player))
         
-        set_rule(multiworld.get_location("Chipclaw [Currency] (Fishing South of Ridge Overlook)", player),
+        set_rule(multiworld.get_location("Chipclaw (Fishing South of Ridge Overlook)", player),
                 lambda state: state.has("Spearfishing", player))
           
         set_rule(multiworld.get_location("Cockle (Secluded Ridge - Fishing on Eelectrocute Path)", player),
