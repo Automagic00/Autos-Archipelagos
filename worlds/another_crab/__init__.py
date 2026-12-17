@@ -73,42 +73,52 @@ class ACTWorld(World):
         if self.options.pristine_pearl_location == "shuffled_early_global":
             self.multiworld.early_items[self.player]["Pristine Pearl"] = 1  
 
+    def get_regions_to_exclude(self) -> List[str]:
+        if self.options.goal == "home":
+            return []
+        if self.options.goal == "roland":
+            return ["The Unfathom", "Abyssal Plains", "The Old Ocean", "Bottom of The Drain",
+                    "Trash Island", "New Carcinia Ruins"]
+        if self.options.goal == "voltai":
+            return ["Pinbarge", "The Unfathom", "Abyssal Plains", "The Old Ocean",
+                    "Bottom of The Drain", "Trash Island", "New Carcinia Ruins"]
+        if self.options.goal == "magista":
+            return ["Reef's Edge", "Reef's Edge - Items Behind Grapple", "New Carcinia",
+                    "The Sands Between", "The Sands Between - Post Pagurus", 
+                    "The Sands Between - Grapple to East of Grove",
+                    "Southern Town Ridge", "Secluded Ridge - Past Eelectrocute", "Secluded Ridge",
+                    "Trashbin Plateau", "Expired Grove", "Expired Grove - Village",
+                    "Expired Grove - Raised Platforms", "Flotsam Vale",
+                    "Flotsam Vale - Post Ceviche Sisters", "Flotsam Vale - Consortium Arena",
+                    "Scuttleport - Entrance","Scuttleport - Towers 1 and 2","Scuttleport - Towers 3 and 4",
+                    "Scuttleport - Voltai Arena", "Pinbarge", "The Unfathom", "Abyssal Plains",
+                    "The Old Ocean", "Bottom of The Drain", "Trash Island", "New Carcinia Ruins"]
+        raise ValueError(f"Unsupported Another Crab's Treasure goal: {self.options.goal}")
+
+    def shell_location_is_in_regions(self, location_name: str, regions: List[str]) -> bool:
+        region_name = location_table[location_name].region
+        if region_name in regions:
+            return True
+
+        region = self.multiworld.get_region(region_name, self.player)
+        parent_regions = [
+            entrance.parent_region
+            for entrance in region.entrances
+            if entrance.parent_region is not None
+        ]
+        return bool(parent_regions) and all(
+            parent_region.name in regions
+            for parent_region in parent_regions
+        )
+
+    def shell_location_is_available(self, location_name: str) -> bool:
+        return not self.shell_location_is_in_regions(location_name, self.get_regions_to_exclude())
+
     def get_locations(self):
         return self.multiworld.get_locations(self.player)
 
     def pre_fill(self):
         state = CollectionState(self.multiworld)
-        
-        #Regions to Exclude based on selected goal
-        regions_to_exclude = []
-        if self.options.goal == "roland":
-            regions_to_exclude = ["The Unfathom","Abyssal Plains","The Old Ocean","Bottom of The Drain","Trash Island","New Carcinia Ruins"]
-        
-        if self.options.goal == "voltai":
-            regions_to_exclude = ["Pinbarge","The Unfathom","Abyssal Plains","The Old Ocean","Bottom of The Drain","Trash Island","New Carcinia Ruins"]
-
-        if self.options.goal == "magista":
-            regions_to_exclude = ["Reef's Edge","Reef's Edge - Items Behind Grapple","New Carcinia","The Sands Between","The Sands Between - Post Pagurus","Southern Town Ridge","Secluded Ridge - Past Eelectrocute","Secluded Ridge","Trashbin Plateau","Expired Grove","Expired Grove - Village","Expired Grove - Raised Platforms","Flotsam Vale","Flotsam Vale - Post Ceviche Sisters","Flotsam Vale - Consortium Arena","Scuttleport - Entrance","Scuttleport - Towers 1 and 2","Scuttleport - Towers 3 and 4","Scuttleport - Voltai Arena","Pinbarge","The Unfathom","Abyssal Plains","The Old Ocean","Bottom of The Drain","Trash Island","New Carcinia Ruins"]
-
-        def shell_location_is_in_regions(location_name: str, regions: List[str]) -> bool:
-            region_name = location_table[location_name].region
-            if region_name in regions:
-                return True
-
-            region = self.multiworld.get_region(region_name, self.player)
-            parent_regions = [
-                entrance.parent_region
-                for entrance in region.entrances
-                if entrance.parent_region is not None
-            ]
-            return bool(parent_regions) and all(
-                parent_region.name in regions
-                for parent_region in parent_regions
-            )
-
-        def shell_location_is_available(location_name: str) -> bool:
-            return not shell_location_is_in_regions(location_name, regions_to_exclude)
-
         
         #Shuffle Shell Event Locations
         if self.options.randomshells == True:
@@ -129,7 +139,7 @@ class ACTWorld(World):
                     plug_fuse_location = shell_locations[self.shell_items.index("Plug Fuse")]
                     print("Reshuffling: shell at soda can must do damage. New shell at soda can: " + shell_at_soda.name + ". New plug fuse location: " + plug_fuse_location)
                 #Plug is currently in a prevented region, shuffle until it is not
-                elif self.options.randomfuse == True and shell_location_is_in_regions(
+                elif self.options.randomfuse == True and self.shell_location_is_in_regions(
                     shell_locations[self.shell_items.index("Plug Fuse")],
                     prevented_plug_regions
                 ):
@@ -152,7 +162,7 @@ class ACTWorld(World):
 
             #print (regions_to_exclude)
             for i in range(len(self.shell_items)):
-                if shell_location_is_available(shell_locations[i]):
+                if self.shell_location_is_available(shell_locations[i]):
                     region = self.multiworld.get_region(location_table[shell_locations[i]].region,self.player)
                     shell_placed_loc = self.multiworld.get_location(shell_locations[i], self.player)
                     shell_placed_loc.place_locked_item(ACTItem(self.player, item_table[self.shell_items[i]], item_table[self.shell_items[i]].classification))
@@ -160,12 +170,10 @@ class ACTWorld(World):
         #If shells not randoed
         else:
             for i in range(len(self.shell_items)):
-                if shell_location_is_available(shell_locations[i]):
+                if self.shell_location_is_available(shell_locations[i]):
                     region = self.multiworld.get_region(location_table[shell_locations[i]].region,self.player)
-                    
-                    if location_table[shell_locations[i]].region not in regions_to_exclude:
-                        shell_placed_loc = self.multiworld.get_location(shell_locations[i], self.player)
-                        shell_placed_loc.place_locked_item(ACTItem(self.player, item_table[self.shell_items[i]], item_table[self.shell_items[i]].classification))
+                    shell_placed_loc = self.multiworld.get_location(shell_locations[i], self.player)
+                    shell_placed_loc.place_locked_item(ACTItem(self.player, item_table[self.shell_items[i]], item_table[self.shell_items[i]].classification))
 
         return super().pre_fill()
 
@@ -224,7 +232,7 @@ class ACTWorld(World):
             pristine_pearl = self.create_item("Pristine Pearl")
             if self.options.pristine_pearl_location == "vanilla_location":
                 print("vanilla pristine pearl")
-                self.get_location("Pristine Pearl").place_locked_item(pristine_pearl)
+                self.get_location("Polluted Platoon Pathfinder").place_locked_item(pristine_pearl)
                 self.location_total -= 1
                 items_to_create["Pristine Pearl"] = 0
 
@@ -247,16 +255,9 @@ class ACTWorld(World):
         )
 
         #Exclude regions and items based on goal
-        regions_to_exclude = []
-
-        if self.options.goal == "roland":
-            regions_to_exclude = ["The Unfathom","Abyssal Plains","The Old Ocean","Bottom of The Drain","Trash Island","New Carcinia Ruins"]
-            
-        if self.options.goal == "voltai":
-            regions_to_exclude = ["Pinbarge","The Unfathom","Abyssal Plains","The Old Ocean","Bottom of The Drain","Trash Island","New Carcinia Ruins"]
+        regions_to_exclude = self.get_regions_to_exclude()
 
         if self.options.goal == "magista":
-            regions_to_exclude = ["Reef's Edge","Reef's Edge - Items Behind Grapple","New Carcinia","The Sands Between","The Sands Between - Post Pagurus","Southern Town Ridge","Secluded Ridge - Past Eelectrocute","Secluded Ridge","Trashbin Plateau","Expired Grove","Expired Grove - Village","Expired Grove - Raised Platforms","Flotsam Vale","Flotsam Vale - Post Ceviche Sisters","Flotsam Vale - Consortium Arena","Scuttleport - Entrance","Scuttleport - Towers 1 and 2","Scuttleport - Towers 3 and 4","Scuttleport - Voltai Arena","Pinbarge","The Unfathom","Abyssal Plains","The Old Ocean","Bottom of The Drain","Trash Island","New Carcinia Ruins"]
             for item_name in item_table:
                 if "Currency" in item_table[item_name].item_group:
                     items_to_create[item_name] = 0
@@ -361,7 +362,7 @@ class ACTWorld(World):
             region = self.multiworld.get_region(region_name, self.player)
             region.add_exits(exits)
 
-        regions_to_exclude = []
+        regions_to_exclude = self.get_regions_to_exclude()
             # player can complete the game if they can reach the final region/location
         if self.options.goal == "home":
             self.multiworld.completion_condition[self.player] = \
@@ -370,17 +371,14 @@ class ACTWorld(World):
         if self.options.goal == "roland":
             self.multiworld.completion_condition[self.player] = \
                 lambda state: state.can_reach_location(spot = "Roland, Venture Crabitalist", player = self.player)
-            regions_to_exclude = ["The Unfathom","Abyssal Plains","The Old Ocean","Bottom of The Drain","Trash Island","New Carcinia Ruins"]
             
         if self.options.goal == "voltai":
             self.multiworld.completion_condition[self.player] = \
                 lambda state: state.can_reach_location(spot = "Voltai, The Accumulator", player =self.player)
-            regions_to_exclude = ["Pinbarge","The Unfathom","Abyssal Plains","The Old Ocean","Bottom of The Drain","Trash Island","New Carcinia Ruins"]
 
         if self.options.goal == "magista":
             self.multiworld.completion_condition[self.player] = \
                 lambda state: state.can_reach_location(spot = "Magista, Tyrant of Slacktide", player = self.player)
-            regions_to_exclude = ["Reef's Edge","Reef's Edge - Items Behind Grapple","New Carcinia","The Sands Between","The Sands Between - Post Pagurus","Southern Town Ridge","Secluded Ridge - Past Eelectrocute","Secluded Ridge","Trashbin Plateau","Expired Grove","Expired Grove - Village","Expired Grove - Raised Platforms","Flotsam Vale","Flotsam Vale - Post Ceviche Sisters","Flotsam Vale - Consortium Arena","Scuttleport - Entrance","Scuttleport - Towers 1 and 2","Scuttleport - Towers 3 and 4","Scuttleport - Voltai Arena","Pinbarge","The Unfathom","Abyssal Plains","The Old Ocean","Bottom of The Drain","Trash Island","New Carcinia Ruins"]
 
         for location_name in self.location_name_to_id.keys():
             individual_locations_to_exclude = []
@@ -395,8 +393,8 @@ class ACTWorld(World):
                 region.locations.append(location)      
 
         for location_name in shell_locations:
-            location_data = location_table[location_name]
-            if location_data.region not in regions_to_exclude:
+            if self.shell_location_is_available(location_name):
+                location_data = location_table[location_name]
                 region = self.multiworld.get_region(location_data.region, self.player)
                 location = ACTLocation(self.player, location_data, region)
                 region.locations.append(location)
