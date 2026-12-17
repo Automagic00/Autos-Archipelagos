@@ -148,11 +148,13 @@ class NGPlusBosses(Toggle):
     This can make runs significantly more difficult, especially early on."""
     display_name: str = "NG+ Bosses"
     default: bool = False
+    visibility = Visibility.none
 
 class NGPlusStowaways(Toggle):
     """Adds New Game+ stowaways to the item pool."""
     display_name: str = "NG+ Stowaways"
     default: bool = False
+    visibility = Visibility.none
 
 class NGPlusStowawaySlots(Toggle):
     """Determines stowaway capacity and slots
@@ -160,6 +162,7 @@ class NGPlusStowawaySlots(Toggle):
     True = NG+ (4 Stowaways, 12 Slot Max)"""
     display_name: str = "NG+ Stowaway Capacity"
     default: bool = False
+    visibility = Visibility.none
 
 @dataclass
 class ACTGameOptions(PerGameCommonOptions):
