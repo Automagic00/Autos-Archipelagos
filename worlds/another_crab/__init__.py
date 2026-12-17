@@ -417,6 +417,8 @@ class ACTWorld(World):
             "goal": int(self.options.goal.value),
             "shell_rando_enabled": bool(self.options.randomshells.value > 0),
             "shell_rando": shell_rando,
+            "conch_shell": bool(self.options.conch_shell.value),
+            "crown_of_a_bleached_king": bool(self.options.crown_of_a_bleached_king.value),
             "ngplus_bosses": bool(self.options.ngplus_bosses.value),
             "ngplus_slots": bool(self.options.ngplus_slots.value),
             "version_number": "0.6.0"

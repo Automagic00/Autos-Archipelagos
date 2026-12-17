@@ -94,7 +94,7 @@ def set_location_rules(world: "ACTWorld") -> None:
 
 # ---- Camtscha Crown
 
-  if options.crown_of_a_bleached_king == True:
+  if options.crown_of_a_bleached_king and options.goal == "home":
     add_rule(multiworld.get_location("Camtscha, The Bleached King", player),
            lambda state: state.has("Crown of a Bleached King", player))
 
