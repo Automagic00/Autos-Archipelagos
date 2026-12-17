@@ -103,7 +103,7 @@ def can_shell_clip(options: ACTGameOptions, state: CollectionState, player: int)
     
 #Bombs Away or Decoy
 def can_boost_jump(options: ACTGameOptions, state: CollectionState, player: int) -> bool:
-    return (can_bombs_away(state, player) or can_decoy(state, player) or state.has("Matryoshka Large",player)) and are_skips_allowed(options)
+    return (can_bombs_away(state, player) or can_decoy(state, player) or state.has("Matryoshka Large", player)) and are_skips_allowed(options)
 
 #Bombs Away or Matrioshka
 def can_big_boost_jump(options: ACTGameOptions, state: CollectionState, player: int) -> bool:
@@ -119,7 +119,7 @@ def are_glitches_allowed(options: ACTGameOptions) -> bool:
 
 ### Checks to see if the player can logically consistently deal damage
 def can_deal_damage_hard(state: CollectionState,player:int) -> bool:
-    return can_rolling_attack(state,player) or can_deal_damage_easy(state,player)
+    return can_rolling_attack(state,player) or can_deal_damage_easy(state, player)
 
 def can_deal_damage_easy(state: CollectionState,player:int) -> bool:
     return can_magic_damage(state,player) or can_atk_damage_shell(state,player) or state.has("Fork",player)
@@ -155,10 +155,10 @@ def can_regen_umami(state: CollectionState, player: int) -> bool:
     return state.has_any_count({"Phytoplankton+":1,"Zooplankton":2,"Zooplankton+":1,"Phytoplankton":2},player)
 
 def can_reach_magic_shells(state: CollectionState, player: int) -> bool:
-    return can_twist_top(state,player) | can_pop_off(state,player) | can_rollout(state,player) | can_fizzle(state,player) | can_party_time(state,player) | can_shards(state,player) | can_squash(state,player) | can_twinkle(state,player)
+    return can_twist_top(state,player) or can_pop_off(state,player) or can_rollout(state,player) or can_fizzle(state,player) or can_party_time(state,player) or can_shards(state,player) or can_squash(state,player) or can_twinkle(state,player)
 
 def can_reach_msg_dmg_shells(state: CollectionState, player: int) -> bool:
-    return can_fizzle(state,player) | can_party_time(state,player) | can_shards(state,player) | can_squash(state,player) | can_twinkle(state,player)
+    return can_fizzle(state,player) or can_party_time(state,player) or can_shards(state,player) or can_squash(state,player) or can_twinkle(state,player)
 
 #Currently skips Snail Sanctum since it needs lvl 2 to deal damage and this function is only used for can_rolling_attack right now.
 def can_reach_rolling_shells(state: CollectionState, player: int) -> bool:
@@ -169,7 +169,7 @@ def can_atk_damage_shell(state: CollectionState, player: int) -> bool:
     sponge_val: int = 0
     sponge_val += state.count("Sponge",player)
     sponge_val += state.count("Sponge+",player) * 2
-    return can_twist_top(state,player) | (can_pop_off(state,player) and sponge_val >= 3) | (can_rollout(state,player) and sponge_val >= 3) | (can_party_time(state,player) and sponge_val >= 3)
+    return can_twist_top(state,player) or (can_pop_off(state,player) and sponge_val >= 3) or (can_rollout(state,player) and sponge_val >= 3) or (can_party_time(state,player) and sponge_val >= 3)
 
 
 ### Check if Shell Spells are Reachable
