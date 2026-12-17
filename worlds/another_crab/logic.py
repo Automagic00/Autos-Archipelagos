@@ -14,6 +14,9 @@ def is_slacktide_before_accessible(options: ACTGameOptions, state: CollectionSta
 
 def is_reefs_edge_accessible_vanilla(state: CollectionState, player: int) -> bool:
     return state.has_all({"Fishing Line", "Pristine Pearl"}, player) and state.can_reach_location("Magista, Tyrant of Slacktide", player)
+
+def is_reefs_edge_accessible(options: ACTGameOptions, state: CollectionState, player: int) -> bool:
+    return is_reefs_edge_accessible_vanilla(state, player) or can_magista_skip(options, state, player)
  
 # This allows I-beam/decoy (skips), or CAL (glitch) to enter cave
 def is_moonsnail_accessible(options: ACTGameOptions, state: CollectionState, player: int) -> bool:

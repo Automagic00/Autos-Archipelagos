@@ -713,7 +713,7 @@ locations_data: List[ACTLocationData] = [
     ACTLocationData('Bobbit Trap (The Sands Between - Top of the Bobbit Den)', 'The Sands Between', 109), #3bb06349-c151-4333-8305-ba0eb7512bc3-2_A-OOGroveRadius
 
     ##### skill locations
-    ACTLocationData('Shelleport Skill (Moon Snail)', "Moon Snail Skills", 254),
+    ACTLocationData('Shelleport Skill (Moon Snail)', "Moon Snail's Cave", 254),
     ACTLocationData('Skedaddle Skill (Moon Snail)', "Moon Snail Skills", 255),
     ACTLocationData('Parry Skill (Moon Snail)', "Moon Snail Skills", 318),
     ACTLocationData('Riposte Skill (Moon Snail)', "Moon Snail Skills", 319),
