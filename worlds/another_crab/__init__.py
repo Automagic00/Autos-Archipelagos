@@ -32,6 +32,7 @@ class ACTWorld(World):
     """
     game: str = "Another Crab's Treasure"
     web = ACTWeb()
+    ut_can_gen_without_yaml = True
 
     def __init__(self, multiworld, player: int):
         super().__init__(multiworld, player)
@@ -49,6 +50,50 @@ class ACTWorld(World):
     placed_shells = List[ACTLocation]
 
     def generate_early(self):
+        if hasattr(self.multiworld, "re_gen_passthrough"):
+            slot_data = self.multiworld.re_gen_passthrough.get(self.game)
+            if slot_data:
+                slot_option_names = (
+                    "microplastic_multiplier",
+                    "death_link",
+                    "shell_rando_enabled",
+                    "goal",
+                    "fork_location",
+                    "allow_forkless",
+                    "logic_rules",
+                    "shelleport_location",
+                    "fishing_line_location",
+                    "pristine_pearl_location",
+                    "randomfuse",
+                    "conch_shell",
+                    "crown_of_a_bleached_king",
+                    "remove_costumes",
+                    "trapamount",
+                    "ngplus_bosses",
+                    "ngplus_stowaways",
+                    "ngplus_slots",
+                )
+                for option_name in slot_option_names:
+                    getattr(self.options, option_name).value = slot_data[option_name]
+
+                if slot_data["shell_rando_enabled"]:
+                    shell_rando = slot_data["shell_rando"]
+                    missing_locations = [
+                        location_name
+                        for location_name in shell_locations
+                        if location_name not in shell_rando
+                    ]
+                    if missing_locations:
+                        raise ValueError(
+                            "Universal Tracker shell_rando data is missing locations: "
+                            + ", ".join(missing_locations)
+                        )
+
+                    self.shell_items = [
+                        shell_rando[location_name]
+                        for location_name in shell_locations
+                    ]
+
         # early fork shuffling
         if self.options.fork_location == "shuffled_early_local" and not self.options.allow_forkless:
             self.multiworld.local_early_items[self.player]["Fork"] = 1
@@ -121,7 +166,8 @@ class ACTWorld(World):
         state = CollectionState(self.multiworld)
         
         #Shuffle Shell Event Locations
-        if self.options.randomshells == True:
+        is_ut_regeneration = hasattr(self.multiworld, "re_gen_passthrough")
+        if self.options.shell_rando_enabled == True and not is_ut_regeneration:
                               
             self.random.shuffle(self.shell_items)
             randoVerified: bool = False
@@ -410,16 +456,30 @@ class ACTWorld(World):
             shell_rando.update({shell_locations[i]:self.shell_items[i]})
 
         slot_data: Dict[str, Any] = {
-            "microplastic_multiplier": float(self.options.microplasticMultiplier.value),
-            "death_link": bool(self.options.deathlink.value),
+            "microplastic_multiplier": float(self.options.microplastic_multiplier.value),
+            "death_link": bool(self.options.death_link.value),
             "goal": int(self.options.goal.value),
-            "shell_rando_enabled": bool(self.options.randomshells.value > 0),
+            "fork_location": int(self.options.fork_location.value),
+            "allow_forkless": int(self.options.allow_forkless.value),
+            "logic_rules": int(self.options.logic_rules.value),
+            "shelleport_location": int(self.options.shelleport_location.value),
+            "fishing_line_location": int(self.options.fishing_line_location.value),
+            "pristine_pearl_location": int(self.options.pristine_pearl_location.value),
+            "shell_rando_enabled": bool(self.options.shell_rando_enabled.value > 0),
+            "randomfuse": bool(self.options.randomfuse.value),
             "shell_rando": shell_rando,
             "conch_shell": bool(self.options.conch_shell.value),
             "crown_of_a_bleached_king": bool(self.options.crown_of_a_bleached_king.value),
+            "remove_costumes": bool(self.options.remove_costumes.value),
+            "trapamount": int(self.options.trapamount.value),
             "ngplus_bosses": bool(self.options.ngplus_bosses.value),
             "ngplus_slots": bool(self.options.ngplus_slots.value),
+            "ngplus_stowaways": bool(self.options.ngplus_stowaways.value),
             "version_number": "0.6.0"
         }
 
+        return slot_data
+
+    @staticmethod
+    def interpret_slot_data(slot_data: Dict[str, Any]) -> Dict[str, Any]:
         return slot_data
