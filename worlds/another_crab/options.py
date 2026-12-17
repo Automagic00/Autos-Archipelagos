@@ -170,14 +170,14 @@ class ACTGameOptions(PerGameCommonOptions):
     shelleport_location: ShelleportLocation
     fishing_line_location: FishingLineLocation
     pristine_pearl_location: PristinePearlLocation
-    randomshells: RandomShells
+    shell_rando_enabled: RandomShells
     randomfuse: RandomFuse
     conch_shell: ConchShell
     crown_of_a_bleached_king: CrownOfABleachedKing
     remove_costumes: RemoveCostumes
-    microplasticMultiplier: MicroplasticMultiplier
+    microplastic_multiplier: MicroplasticMultiplier
     trapamount: TrapAmount
-    deathlink: DeathLink
+    death_link: DeathLink
     ngplus_bosses: NGPlusBosses
     ngplus_stowaways: NGPlusStowaways
     ngplus_slots: NGPlusStowawaySlots

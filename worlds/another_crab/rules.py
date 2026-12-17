@@ -23,7 +23,7 @@ def set_region_rules(world: "ACTWorld") -> None:
     lambda state: logic.is_moonsnail_accessible(options, state, player)
 
   multiworld.get_entrance("Moon Snail's Cave -> Moon Snail Skills", player).access_rule = \
-    lambda state: state.has("Fork", player) and logic.is_reefs_edge_accessible(options, state, player)
+    lambda state: (options.goal == "magista") or (state.has("Fork", player) and logic.is_reefs_edge_accessible(options, state, player))
 
   if options.goal != "magista":
     multiworld.register_indirect_condition(
