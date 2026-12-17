@@ -23,18 +23,19 @@ def set_region_rules(world: "ACTWorld") -> None:
     lambda state: logic.is_moonsnail_accessible(options, state, player)
 
   multiworld.get_entrance("Moon Snail's Cave -> Moon Snail Skills", player).access_rule = \
-    lambda state: (logic.is_reefs_edge_accessible_vanilla(state, player) and state.has("Fork", player)) or (logic.can_magista_skip(options, state, player) and options.goal != "magista")
+    lambda state: state.has("Fork", player) and logic.is_reefs_edge_accessible(options, state, player)
 
-  multiworld.register_indirect_condition(
-    multiworld.get_region("Fort Slacktide - After Destruction", player),
-    multiworld.get_entrance("Moon Snail's Cave -> Moon Snail Skills", player)
-  )
+  if options.goal != "magista":
+    multiworld.register_indirect_condition(
+      multiworld.get_region("Fort Slacktide - After Destruction", player),
+      multiworld.get_entrance("Moon Snail's Cave -> Moon Snail Skills", player)
+    )
 
   multiworld.get_entrance("Fort Slacktide - Before Destruction -> Fort Slacktide - After Destruction", player).access_rule = \
     lambda state: state.has("Pristine Pearl", player)
     
   multiworld.get_entrance("Fort Slacktide - Before Destruction -> Reef's Edge", player).access_rule = \
-    lambda state: logic.can_magista_skip(options, state, player)
+    lambda state: (options.goal == "magista") or logic.can_magista_skip(options, state, player)
     
   multiworld.get_entrance("Fort Slacktide - After Destruction -> Reef's Edge", player).access_rule = \
     lambda state: (options.goal == "magista") or logic.is_reefs_edge_accessible_vanilla(state, player)
@@ -88,13 +89,15 @@ def set_region_rules(world: "ACTWorld") -> None:
     lambda state: (options.goal == "magista") or (logic.can_access_scuttleport_glitches(options,state,player) and state.has("Fishing Line",player))
 
   multiworld.get_entrance("Flotsam Vale -> Shell - Plug Fuse",player).access_rule = \
-    lambda state: (options.goal == "magista") or logic.has_all_maps(state,player) 
+    lambda state: (options.goal == "magista") or logic.has_all_maps(state,player)
     
   multiworld.get_entrance("Scuttleport - Entrance -> Shell - Plug Fuse",player).access_rule = \
     lambda state: (options.goal == "magista") or logic.has_all_maps(state,player) 
     
   multiworld.get_entrance("Flotsam Vale -> Pinbarge", player).access_rule = \
-    lambda state: (options.goal == "magista") or ((logic.has_all_maps(state,player) and state.has("Eelectrocute", player)))
+    lambda state: (options.goal == "magista") or (options.goal == "voltai") or (
+        logic.has_all_maps(state, player) and state.has("Eelectrocute", player)
+    )
 
   multiworld.get_entrance("Abyssal Plains -> The Old Ocean", player).access_rule = \
     lambda state: (options.goal != "home") or (options.conch_shell == False) or state.has("Conch's Shell", player)
@@ -106,6 +109,11 @@ def set_location_rules(world: "ACTWorld") -> None:
   multiworld = world.multiworld
   player = world.player
   options = world.options
+
+# ---- Shelleport Skill
+
+  add_rule(multiworld.get_location("Shelleport Skill (Moon Snail)", player),
+           lambda state: state.has("Fork", player))
 
 # ---- Camtscha Crown
 

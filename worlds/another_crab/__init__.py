@@ -83,7 +83,7 @@ class ACTWorld(World):
             return ["Pinbarge", "The Unfathom", "Abyssal Plains", "The Old Ocean",
                     "Bottom of The Drain", "Trash Island", "New Carcinia Ruins"]
         if self.options.goal == "magista":
-            return ["Reef's Edge", "Reef's Edge - Items Behind Grapple", "New Carcinia",
+            return ["Moon Snail Skills", "Reef's Edge", "Reef's Edge - Items Behind Grapple", "New Carcinia",
                     "The Sands Between", "The Sands Between - Post Pagurus", 
                     "The Sands Between - Grapple to East of Grove",
                     "Southern Town Ridge", "Secluded Ridge - Past Eelectrocute", "Secluded Ridge",
