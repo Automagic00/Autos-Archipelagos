@@ -21,7 +21,7 @@ class ACTWeb(WebWorld):
         "English",
         "setup_en.md",
         "setup/en",
-        ["Automagic00"]
+        ["Automagic00", "Lewis N", "Jeffdev"]
     )
 
     tutorials = [setup_en]
