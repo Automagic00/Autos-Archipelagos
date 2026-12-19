@@ -160,10 +160,7 @@ def can_regen_umami(state: CollectionState, player: int) -> bool:
     return state.has_any_count({"Phytoplankton+":1,"Zooplankton":2,"Zooplankton+":1,"Phytoplankton":2} ,player)
 
 def can_regen_umami_physical(state: CollectionState, player: int) -> bool:
-    sponge_val: int = 0
-    sponge_val += state.count("Sponge",player)
-    sponge_val += state.count("Sponge+",player) * 2
-    return sponge_val >=3 or can_regen_umami(state,player)
+    return state.has_any_count({"Sponge":2,"Sponge+":1}) or can_regen_umami(state,player)
 
 def can_reach_msg_dmg_shells(state: CollectionState, player: int) -> bool:
     return can_fizzle(state,player) or can_shards(state,player) or can_squash(state,player) or can_twinkle(state,player)
