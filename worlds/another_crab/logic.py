@@ -78,7 +78,7 @@ def can_sisters_skip_glitches(options:ACTGameOptions, state: CollectionState, pl
 
 #Can bypass/kill pink crab by moonsnail
 def can_pink_crab(options: ACTGameOptions, state: CollectionState, player: int) -> bool:
-    return can_magic_dmg_shell_adaptation or can_shell_clip(options, state, player)
+    return can_magic_dmg_shell_adaptation(options, state, player) or can_shell_clip(options, state, player)
 
 def can_pagurus_quick_kill(options: ACTGameOptions, state: CollectionState, player: int) -> bool:
     return are_skips_allowed(options)
@@ -124,7 +124,8 @@ def can_deal_damage_easy(state: CollectionState,player:int) -> bool:
 def can_rolling_attack(state: CollectionState, player: int) -> bool:
     return can_reach_rolling_shells(state,player) and (state.count("Lil' Isopod",player) >= 2)
 
-### Checks if the player has any of the summonable fish stowaways
+### Checks if the player has any of the summonable fish stowaways 
+# (not currently used, need to check dmg, maybe should be used in can_deal_damage_hard)
 def has_summon(state: CollectionState, player: int) -> bool:
     summon_count: int = 0
     if state.has("Chum",player):
@@ -160,7 +161,7 @@ def can_regen_umami(state: CollectionState, player: int) -> bool:
     return state.has_any_count({"Phytoplankton+":1,"Zooplankton":2,"Zooplankton+":1,"Phytoplankton":2} ,player)
 
 def can_regen_umami_physical(state: CollectionState, player: int) -> bool:
-    return state.has_any_count({"Sponge":2,"Sponge+":1}) or can_regen_umami(state,player)
+    return state.has_any_count({"Sponge":2,"Sponge+":1}, player) or can_regen_umami(state,player)
 
 def can_reach_msg_dmg_shells(state: CollectionState, player: int) -> bool:
     return can_fizzle(state,player) or can_shards(state,player) or can_squash(state,player) or can_twinkle(state,player)
