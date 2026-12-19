@@ -78,7 +78,7 @@ def can_sisters_skip_glitches(options:ACTGameOptions, state: CollectionState, pl
 
 #Can bypass/kill pink crab by moonsnail
 def can_pink_crab(options: ACTGameOptions, state: CollectionState, player: int) -> bool:
-    return can_magic_dmg_shell_adaptation(options, state, player) or can_shell_clip(options, state, player)
+    return can_magic_dmg_shell_adaptation(state, player) or can_shell_clip(options, state, player)
 
 def can_pagurus_quick_kill(options: ACTGameOptions, state: CollectionState, player: int) -> bool:
     return are_skips_allowed(options)
